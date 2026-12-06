@@ -50,6 +50,10 @@ Lefthook により、コミット前に以下が自動実行されます：
 - `npm run lint` - ESLint
 - `npx astro check` - Astro 型チェック
 
+## デザイン
+
+[Masaya Takizawa (@takizawave)](https://x.com/takizawave)
+
 ## ライセンス
 
 Private

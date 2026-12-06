@@ -1,0 +1,67 @@
+---
+import '../styles/footer.css';
+
+interface Props {
+  /** The home page is bilingual and shows the 英数 / かな keys. */
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const base = home ? '' : '/';
+const currentYear = new Date().getFullYear();
+---
+
+<footer>
+  <div class="foot">
+    <div class="foot-main">
+      <div class="foot-id">
+        <a class="foot-brand" href={home ? '#top' : '/'}><img class="mark" src="/logo.png" alt="" width="24" height="24" /><span>Raycast Community Japan</span></a>
+        <p class="foot-tag"><span>your <b>shortcut</b> to</span> <span>everything</span></p>
+      </div>
+      <div class="foot-groups">
+        <nav aria-label="Site"><span class="foot-label">Site</span>
+          <a href={`${base}#about`}>About</a>
+          <a href={`${base}#team`}>Team</a>
+          <a href={`${base}#events`}>Events</a>
+        </nav>
+        <nav aria-label="Community"><span class="foot-label">Community</span>
+          <a href={`${base}#join`}>Slack</a>
+          <a href="https://x.com/Raycast0731" target="_blank" rel="noopener">X<i aria-hidden="true">↗</i></a>
+          <a href="https://raycast.connpass.com/" target="_blank" rel="noopener">connpass<i aria-hidden="true">↗</i></a>
+        </nav>
+        {home && (
+          <div role="group" aria-label="Language"><span class="foot-label">Language</span>
+            <div class="foot-keys">
+              <button type="button" data-footlang="en" aria-pressed="false"><span class="sr">English</span><span aria-hidden="true">英数</span></button>
+              <button type="button" data-footlang="ja" aria-pressed="true"><span class="sr">日本語</span><span aria-hidden="true">かな</span></button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+    <div class="foot-bar">
+      <span class="foot-copy">© {currentYear} Raycast Community Japan</span>
+      <i class="kao" aria-hidden="true">(・ω・)ﾉｼ</i>
+      <a class="foot-top" href="#top"><span class="both-languages"><span data-l="ja">トップへ戻る</span><span data-l="en">Back to top</span></span><span class="foot-kbd" aria-hidden="true"><kbd>⌘</kbd><kbd>↑</kbd></span></a>
+    </div>
+  </div>
+</footer>
+
+{home && (
+  <script is:inline>
+  // Footer language keys press the matching key in the hero, so there is one switch and one sound.
+  (() => {
+    const keys = [...document.querySelectorAll('[data-footlang]')];
+    const sync = () => {
+      const en = document.documentElement.dataset.lang === 'en';
+      keys.forEach((k) => k.setAttribute('aria-pressed', String((k.dataset.footlang === 'en') === en)));
+    };
+    keys.forEach((k) => k.addEventListener('click', () => {
+      const hero = document.querySelector('.key.live[data-setlang="' + k.dataset.footlang + '"]');
+      if (hero) hero.click();
+    }));
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+    sync();
+  })();
+  </script>
+)}

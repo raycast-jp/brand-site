@@ -1,277 +1,728 @@
 ---
-import MainLayout from '../layouts/MainLayout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { getCollection } from 'astro:content';
+import '../styles/home.css';
 
-const events = await getCollection('events');
-const upcomingEvents = events
-  .filter(event => new Date(event.data.date) >= new Date())
-  .sort((a, b) => new Date(a.data.date).getTime() - new Date(b.data.date).getTime())
-  .slice(0, 3);
+type Both = { ja: string; en: string };
+
+// ----- team: one key per member, from the team content collection
+const expertiseLabels: Record<string, Both> = {
+  'event-planning': { ja: 'イベント企画', en: 'Event planning' },
+  'content-creation': { ja: 'コンテンツ制作', en: 'Content' },
+  'community-management': { ja: 'コミュニティ運営', en: 'Community management' },
+  'extension-development': { ja: '拡張機能開発', en: 'Extension development' },
+  'translation': { ja: '翻訳', en: 'Translation' },
+  'design': { ja: 'デザイン', en: 'Design' },
+  'story-writing': { ja: 'story writing', en: 'Story writing' },
+  'partnership': { ja: 'パートナーシップ構築', en: 'Partnerships' },
+};
+// "TBD" in a profile means "not written yet"
+const written = (text?: string) => (text && text !== 'TBD' ? text : undefined);
+// small copies (336px) of the portraits, in public/members/. A member without one falls back to the full-size avatar.
+const smallFaces = [
+  'hiroki-adake.jpg', 'kaita-nakamura.jpg', 'michitoshi-yano.png', 'munenori-koyasu.jpg',
+  'seiji-nakayama.jpg', 'taiki-yamaguchi.jpg', 'yuki-kobiyama.jpg', 'masaya-takizawa.jpg',
+];
+const face = (id: string, avatar?: string) => {
+  const file = smallFaces.find((f) => f.startsWith(`${id}.`));
+  return file ? `/members/${file}` : avatar ?? null;
+};
+
+const team = (await getCollection('team'))
+  .filter((m) => !m.data.draft)
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+
+const members = team.map(({ id, data }) => {
+  const bio = written(data.bio);
+  const highlight = written(data.achievements?.[0]?.title);
+  return {
+    slug: id,
+    name: data.name,
+    handle: data.handle ?? null,
+    face: face(id, data.avatar),
+    tags: (data.expertise ?? []).map((t) => expertiseLabels[t]),
+    bio: bio ? { ja: bio, en: data.en?.bio ?? bio } : null,
+    hl: highlight ? { ja: highlight, en: data.en?.highlight ?? highlight } : null,
+    link: data.profileUrl ?? `/team/${id}`,
+  };
+});
+const countWord = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][members.length] ?? String(members.length);
+
+// ----- events: the timeline. "own" marks the community's own Meetups, "highlight" the co-founder's visit.
+interface TimelineEvent { date: string; title: string; tag?: string; own?: boolean; highlight?: Both }
+const timeline: TimelineEvent[] = [
+  { date: '2024-08-22', title: 'Raycast Meetup Japan #0', tag: 'Meetup', own: true },
+  { date: '2024-11-23', title: 'Fullstack AI Dev & Raycast Summit', tag: 'Summit' },
+  { date: '2025-02-21', title: 'Raycast Meetup Japan #1 with Thomas Paul Mann', tag: 'Meetup', own: true, highlight: { ja: '共同創業者が来日', en: 'Co-founder visit' } },
+  { date: '2025-03-22', title: 'GraphAI Contribution Fes 2025', tag: 'Fes' },
+  { date: '2025-05-22', title: '伝道師たち ~ Raycast Evangelists ~' },
+  { date: '2025-06-01', title: 'Fullstack AI Dev Day', tag: 'Dev Day' },
+  { date: '2025-10-03', title: 'ユーザーコミュニティを巡る開拓者たち with KT' },
+  { date: '2025-10-23', title: 'アイデアソン_TOKYO AI Hackathon プレイベント', tag: 'Ideathon' },
+  { date: '2025-10-30', title: 'Tokyo AI Hackathon', tag: 'Hackathon' },
+  { date: '2025-10-31', title: 'Raycast Meetup Japan #2 with Raycast', tag: 'Meetup', own: true },
+];
+const years = [...new Set(timeline.map((ev) => ev.date.slice(0, 4)))]
+  .map((year) => ({ year, items: timeline.filter((ev) => ev.date.startsWith(year)) }));
+const weekday = (date: string): Both => {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return { ja: '日月火水木金土'[day], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day] };
+};
+
+// ----- about: the detour and the shortcut, drawn in characters. Whitespace matters, so it is kept as one string.
+const asciiArt = String.raw`<span class="lbl">detour</span>    o--+  +------+      +--+         +---+
+             |  |      |      |  |         |   |
+             +--+      +------+  +---------+   +------&gt; *
+
+<span class="go">shortcut  o===========================================&gt; *</span>
+<span class="keys">          [opt][space]   type a few letters    [return]</span>`;
 ---
 
-<MainLayout title="Raycast Community Japan">
-  <!-- Hero Section -->
+<BaseLayout title="Raycast Community Japan">
+<SiteNav home />
+
+<main>
+  <!-- hero -->
   <section class="hero">
-    <div class="container">
-      <h1 class="hero-vision">
-        Raycastを日本に普及し、コンピュータと人のあり方を変革する
-      </h1>
-    </div>
-  </section>
-
-  <!-- About Section -->
-  <section class="section about-section">
-    <div class="container">
-      <h2 class="section-title">コミュニティについて</h2>
-      <p class="about-intro">
-        Raycast Community Japanとは、Raycastを日本で普及させ日本の生産性向上を目指すユーザーコミュニティである。<br />
-        同時に感度の高い人々のネットワークを形成しそこに様々なチャンスや価値を生む体験を生み出していきたいと考えている。
+    <h1 class="rise both-languages">
+      <span data-l="ja"><span class="ln">Raycastを日本に広める、</span><span class="ln">ユーザーコミュニティ。</span></span>
+      <span data-l="en"><span class="ln">The user community</span> <span class="ln">bringing Raycast to Japan.</span></span>
+    </h1>
+    <p class="lead rise both-languages" style="--d:.2s">
+      <span data-l="ja">2024年8月の Meetup #0 から始まり、共同創業者 Thomas Paul Mann の来日も実現しました。使い方を持ち寄り、イベントを開いています。</span>
+      <span data-l="en">It started with Meetup #0 in August 2024, and has since brought co-founder Thomas Paul Mann to Japan. We trade tips and run events.</span>
+    </p>
+    <div class="kbd-stage rise" id="stage" style="--d:.5s">
+      <i class="bloom" aria-hidden="true"></i>
+      <div class="keyrow" role="group" aria-label="Language">
+        <div class="key deco" style="--w:84px" aria-hidden="true"><span class="sym">⌃</span><span>control</span></div>
+        <div class="key deco" style="--w:84px" aria-hidden="true"><span class="sym">⌥</span><span>option</span></div>
+        <div class="key deco" style="--w:100px" aria-hidden="true"><span class="sym">⌘</span><span>command</span></div>
+        <span class="slot" data-slot="en">
+          <i class="glow" aria-hidden="true"></i>
+          <button class="key live" type="button" data-setlang="en" aria-pressed="false"><span class="sr">English</span><span aria-hidden="true">英数</span></button>
+          <i class="streak" aria-hidden="true"></i>
+        </span>
+        <div class="key deco space" aria-hidden="true"></div>
+        <span class="slot on" data-slot="ja">
+          <i class="glow" aria-hidden="true"></i>
+          <button class="key live" type="button" data-setlang="ja" aria-pressed="true"><span class="sr">日本語</span><span aria-hidden="true">かな</span></button>
+          <i class="streak" aria-hidden="true"></i>
+        </span>
+        <div class="key deco" style="--w:100px" aria-hidden="true"><span class="sym">⌘</span><span>command</span></div>
+        <div class="key deco" style="--w:64px" aria-hidden="true"><span class="sym"></span><span>fn</span></div>
+      </div>
+      <p class="kbd-hint both-languages">
+        <span data-l="ja">かな・英数キーで表示言語が切り替わります。クリックでも切り替えられます。</span>
+        <span data-l="en">Press 英数 or かな on a JIS keyboard to switch language. Clicking works too.</span>
       </p>
-      <div class="about-content">
-        <div class="about-card">
-          <h3>Mission</h3>
-          <p>Raycast社を先行し、世界でローカルコミュニティを牽引する存在になる</p>
-        </div>
-        <div class="about-card">
-          <h3>Vision</h3>
-          <p>Raycastを日本に普及しコンピュータと人のあり方を変革する</p>
-        </div>
-        <div class="about-card">
-          <h3>Value</h3>
-          <p>your shortcut to everythingを体現する</p>
+    </div>
+  </section>
+
+  <!-- about -->
+  <section class="sec" id="about">
+    <div class="about-lead">
+    <h2 class="h both-languages">
+      <span data-l="ja"><strong>目指していること。</strong><small>Raycastを日本に普及させ、日本の生産性を上げる。</small></span>
+      <span data-l="en"><strong>What we're aiming for.</strong><small>More Raycast in Japan, and a more productive Japan.</small></span>
+      
+    </h2>
+    <p class="prose both-languages">
+      <span data-l="ja">同時に、感度の高い人々のネットワークをつくり、そこから様々なチャンスや価値が生まれる体験を生み出していきたいと考えています。</span>
+      <span data-l="en">We also want to build a network of curious people, and create experiences where new opportunities and value come out of it.</span>
+    </p>
+    </div>
+    <dl class="mvv">
+      <div class="mvv-card hair">
+        <dt><span class="mvv-key" aria-hidden="true">M</span><span class="mvv-label">Mission<span class="both-languages"><span data-l="ja">ミッション</span><span data-l="en">&nbsp;</span></span></span><span class="mvv-no" aria-hidden="true">01</span></dt>
+        <dd class="both-languages"><span data-l="ja">Raycast社を先行し、世界でローカルコミュニティを牽引する存在になる</span><span data-l="en">Stay a step ahead of Raycast itself, and lead local communities worldwide.</span></dd>
+      </div>
+      <div class="mvv-card hair">
+        <dt><span class="mvv-key" aria-hidden="true">V</span><span class="mvv-label">Vision<span class="both-languages"><span data-l="ja">ビジョン</span><span data-l="en">&nbsp;</span></span></span><span class="mvv-no" aria-hidden="true">02</span></dt>
+        <dd class="both-languages"><span data-l="ja">Raycastを日本に普及し、コンピュータと人のあり方を変革する</span><span data-l="en">Spread Raycast across Japan and change how people and computers work together.</span></dd>
+      </div>
+      <div class="mvv-card hair mvv-value">
+        <dt><span class="mvv-key" aria-hidden="true">V</span><span class="mvv-label">Value<span class="both-languages"><span data-l="ja">バリュー</span><span data-l="en">&nbsp;</span></span></span><span class="mvv-no" aria-hidden="true">03</span></dt>
+        <dd class="both-languages"><span data-l="ja"><em>your shortcut to everything</em> を体現する</span><span data-l="en">Embody <em>“your shortcut to everything.”</em></span></dd>
+      </div>
+    </dl>
+    <figure class="ascii hair">
+      <div class="art" aria-hidden="true">
+<pre id="ascii" set:html={asciiArt} />
+      </div>
+      <figcaption class="both-languages">
+        <span data-l="ja">回り道は、探して、開いて、切り替える。<b>近道は、呼び出して、打って、Return。</b></span>
+        <span data-l="en">The detour: find it, open it, switch to it. <b>The shortcut: summon, type, Return.</b></span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- team -->
+  <section class="sec" id="team">
+    <h2 class="h">
+      <strong class="both-languages"><span data-l="ja">運営しているのは、この{members.length}人。</span><span data-l="en">{countWord} people run the community.</span></strong>
+      <small class="both-languages"><span data-l="ja">Raycast Community Japan のコアメンバーです。</span><span data-l="en">The core members of Raycast Community Japan.</span></small>
+      <span class="plate" aria-hidden="true"><img data-fig src="/fig/04-kana-key.svg" alt="" width="305" height="282"></span>
+    </h2>
+    <div class="mrow" id="mrow" role="tablist" aria-label="Core members"></div>
+    <div class="readout hair" id="readout" role="tabpanel" aria-live="polite">
+      <div class="rd-body" id="rd-body">
+        <img class="rd-photo" id="rd-photo" alt="" width="168" height="168">
+        <div>
+          <h3 class="rd-name" id="rd-name"></h3>
+          <p class="rd-role both-languages"><span data-l="ja">コアメンバー</span><span data-l="en">Core member</span></p>
+          <div class="both-languages" id="rd-tags"><div data-l="ja"><ul class="tags"></ul></div><div data-l="en"><ul class="tags"></ul></div></div>
+          <p class="rd-bio both-languages" id="rd-bio"><span data-l="ja"></span><span data-l="en"></span></p>
+          <p class="rd-hl" id="rd-hl"><span class="both-languages"><span data-l="ja"></span><span data-l="en"></span></span></p>
         </div>
       </div>
-      <div class="about-cta">
-        <a href="/about" class="btn btn-secondary">もっと詳しく</a>
+      <div class="rd-bar">
+        <div class="rd-hints" aria-hidden="true">
+          <span><kbd>1</kbd>–<kbd>{members.length}</kbd> <span class="both-languages"><span data-l="ja">選ぶ</span><span data-l="en">Select</span></span></span>
+          <span><kbd>←</kbd><kbd>→</kbd> <span class="both-languages"><span data-l="ja">移動</span><span data-l="en">Move</span></span></span>
+        </div>
+        <button class="snd" id="snd" type="button" aria-pressed="true"><span class="both-languages" id="snd-label"><span data-l="ja"></span><span data-l="en"></span></span><kbd aria-hidden="true">M</kbd></button>
+        <a class="btn btn-dark" id="rd-link" href="#" target="_blank" rel="noopener"><span class="both-languages"><span data-l="ja">プロフィールを開く</span><span data-l="en">Open profile</span></span> <kbd aria-hidden="true">↵</kbd></a>
       </div>
     </div>
   </section>
 
-  <!-- Events Section -->
-  <section class="section events-section">
-    <div class="container">
-      <h2 class="section-title">イベント</h2>
-      {upcomingEvents.length > 0 ? (
-        <div class="events-grid">
-          {upcomingEvents.map(event => (
-            <a href={`/events/${event.id}`} class="event-card">
-              <time class="event-date">{new Date(event.data.date).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
-              <h3 class="event-title">{event.data.title}</h3>
-              <p class="event-location">{event.data.location}</p>
-            </a>
-          ))}
+  <!-- events -->
+  <section class="sec" id="events">
+    <h2 class="h both-languages">
+      <span data-l="ja"><strong>これまでの歩み。</strong><small>2024年から2025年の主なできごと。</small></span>
+      <span data-l="en"><strong>So far.</strong><small>Highlights from 2024 and 2025.</small></span>
+      
+    </h2>
+    <div class="ev-grid">
+      <div>
+        <div class="both-languages">
+          <div data-l="ja"><ul class="facts">
+            <li>Raycast共同創業者 Thomas Paul Mann の来日が実現</li>
+            <li>コアメンバーが3名から8名に</li>
+            <li>SNSフォロワーが500人に</li>
+          </ul></div>
+          <div data-l="en"><ul class="facts">
+            <li>Co-founder Thomas Paul Mann visited Japan</li>
+            <li>Core team grew from 3 to 8</li>
+            <li>500 followers on social</li>
+          </ul></div>
         </div>
-      ) : (
-        <p class="no-events">現在予定されているイベントはありません</p>
-      )}
-      <div class="events-cta">
-        <a href="/events" class="btn btn-secondary">すべてのイベント</a>
-        <a href="https://raycast.connpass.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-          connpassで申し込む
-        </a>
+        <div class="ev-more">
+          <a class="btn btn-dark both-languages" href="https://raycast.connpass.com/" target="_blank" rel="noopener"><span data-l="ja">connpassでイベントを見る</span><span data-l="en">See events on connpass</span></a>
+          <span class="plate" aria-hidden="true"><img data-fig src="/fig/01-kairanban.svg" alt="" width="394" height="312"></span>
+        </div>
+      </div>
+      <div class="tl">
+        <div class="tl-bar"><span class="tl-q both-languages"><span data-l="ja">年表</span><span data-l="en">Timeline</span></span><span class="tl-n both-languages"><span data-l="ja">{timeline.length}件のイベント</span><span data-l="en">{timeline.length} events</span></span></div>
+        {years.map(({ year, items }) => (
+          <>
+            <div class="tl-year"><span>{year}</span><span class="both-languages"><span data-l="ja">{items.length}件</span><span data-l="en">{items.length} {items.length === 1 ? 'event' : 'events'}</span></span></div>
+            <ol class="tl-list">
+              {items.map((ev) => (
+                <li class:list={{ own: ev.own, visit: Boolean(ev.highlight) }}><time datetime={ev.date}><b>{ev.date.slice(5).replace('-', '.')}</b><span class="both-languages"><span data-l="ja">{weekday(ev.date).ja}</span><span data-l="en">{weekday(ev.date).en}</span></span></time><i class="tl-dot" aria-hidden="true"></i><span class="tl-t">{ev.title}</span>{(ev.highlight || ev.tag) && (<span class="tl-acc">{ev.highlight && (<span class="tl-hl both-languages"><span data-l="ja">{ev.highlight.ja}</span><span data-l="en">{ev.highlight.en}</span></span>)}{ev.tag && (<span class="tl-tag">{ev.tag}</span>)}</span>)}</li>
+              ))}
+            </ol>
+          </>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- Partners Section -->
-  <section class="section partners-section">
-    <div class="container">
-      <h2 class="section-title">パートナー</h2>
-      <div class="partners-grid">
-        <a href="https://singularitysociety.org/" target="_blank" rel="noopener noreferrer" class="partner-card">
-          <span class="partner-name">Singularity Society</span>
-          <p class="partner-description">テクノロジーで社会を変革するコミュニティ</p>
-        </a>
-      </div>
+  <!-- places -->
+  <section class="sec" id="places">
+    <h2 class="h both-languages">
+      <span data-l="ja"><strong>集まる場所。</strong><small>会場でも、オンラインでも。</small></span>
+      <span data-l="en"><strong>Where we gather.</strong><small>In person and online.</small></span>
+    </h2>
+    <div class="places">
+      <a class="place wide hair" href="#events">
+        <div class="fig" aria-hidden="true">
+          <span class="fig-no">FIG_01</span>
+          <svg viewBox="0 0 400 230">
+            <g class="mv" style="--y:-28px;--w:0s;--cw:1.6s">
+              <path class="l" d="M100 -60V58"/>
+              <path class="a c" d="M88 64C64 74 64 138 88 148A12 5 0 0 0 112 148C136 138 136 74 112 64Z"/>
+              <path class="r" d="M78.6 76A21.4 6.0 0 0 0 121.4 76M73.6 86A26.4 7.4 0 0 0 126.4 86M70.9 96A29.1 8.1 0 0 0 129.1 96M70.0 106A30.0 8.4 0 0 0 130.0 106M70.9 116A29.1 8.1 0 0 0 129.1 116M73.6 126A26.4 7.4 0 0 0 126.4 126M78.6 136A21.4 6.0 0 0 0 121.4 136"/>
+              <text class="n" x="100" y="112">#0</text>
+              <path class="a" d="M88 58V64A12 5 0 0 0 112 64V58"/><ellipse class="t" cx="100" cy="58" rx="12" ry="5"/>
+              <path class="a" d="M88 148V154A12 5 0 0 0 112 154V148A12 5 0 0 1 88 148"/><path class="l" d="M100 159V172"/>
+            </g>
+            <g class="mv" style="--y:-28px;--w:.25s;--cw:1.85s">
+              <path class="l" d="M200 -60V58"/>
+              <path class="a c" d="M188 64C164 74 164 138 188 148A12 5 0 0 0 212 148C236 138 236 74 212 64Z"/>
+              <path class="r" d="M178.6 76A21.4 6.0 0 0 0 221.4 76M173.6 86A26.4 7.4 0 0 0 226.4 86M170.9 96A29.1 8.1 0 0 0 229.1 96M170.0 106A30.0 8.4 0 0 0 230.0 106M170.9 116A29.1 8.1 0 0 0 229.1 116M173.6 126A26.4 7.4 0 0 0 226.4 126M178.6 136A21.4 6.0 0 0 0 221.4 136"/>
+              <text class="n" x="200" y="112">#1</text>
+              <path class="a" d="M188 58V64A12 5 0 0 0 212 64V58"/><ellipse class="t" cx="200" cy="58" rx="12" ry="5"/>
+              <path class="a" d="M188 148V154A12 5 0 0 0 212 154V148A12 5 0 0 1 188 148"/><path class="l" d="M200 159V172"/>
+            </g>
+            <g class="mv" style="--y:-28px;--w:.5s;--cw:2.1s">
+              <path class="l" d="M300 -60V58"/>
+              <path class="a c" d="M288 64C264 74 264 138 288 148A12 5 0 0 0 312 148C336 138 336 74 312 64Z"/>
+              <path class="r" d="M278.6 76A21.4 6.0 0 0 0 321.4 76M273.6 86A26.4 7.4 0 0 0 326.4 86M270.9 96A29.1 8.1 0 0 0 329.1 96M270.0 106A30.0 8.4 0 0 0 330.0 106M270.9 116A29.1 8.1 0 0 0 329.1 116M273.6 126A26.4 7.4 0 0 0 326.4 126M278.6 136A21.4 6.0 0 0 0 321.4 136"/>
+              <text class="n" x="300" y="112">#2</text>
+              <path class="a" d="M288 58V64A12 5 0 0 0 312 64V58"/><ellipse class="t" cx="300" cy="58" rx="12" ry="5"/>
+              <path class="a" d="M288 148V154A12 5 0 0 0 312 154V148A12 5 0 0 1 288 148"/><path class="l" d="M300 159V172"/>
+            </g>
+          </svg>
+        </div>
+        <div class="cap">
+          <h3>Meetup</h3>
+          <p class="both-languages"><span data-l="ja">Raycast Meetup Japan を #0 から #2 まで開催。使い方を持ち寄って、顔を合わせます。</span><span data-l="en">Raycast Meetup Japan has run from #0 to #2. Bring a tip and meet in person.</span></p>
+          <span class="btn btn-dark both-languages"><span data-l="ja">これまでの開催を見る</span><span data-l="en">See past events</span></span>
+        </div>
+      </a>
+      <a class="place hair" href="#join">
+        <div class="fig" aria-hidden="true">
+          <span class="fig-no">FIG_02</span>
+          <svg viewBox="0 0 280 230"><g transform="translate(18 -14)">
+            <path class="fx" d="M66 142L202 210L172 225L36 157Z" fill="var(--fo)" fill-opacity=".16"/>
+            <path class="l" d="M66 38L202 106V210L66 142Z" fill="var(--fb)"/>
+            <path class="o fx" d="M66 38L202 106V210L66 142Z"/>
+            <path d="M60 39L208 113" stroke="var(--fl)" stroke-width="4"/><path d="M60 39L208 113" stroke="var(--ft)" stroke-width="2"/>
+            <path class="a" d="M69 43.5L109 63.5V139.5L69 119.5Z"/><path class="a" d="M114 66L154 86V162L114 142Z"/><path class="a" d="M159 88.5L199 108.5V184.5L159 164.5Z"/>
+            <g class="lb" style="--lw:2.1s"><text class="k" transform="matrix(1 .5 0 1 134 114)" y="10" style="font-size:28px">#</text></g>
+          </g></svg>
+        </div>
+        <div class="cap">
+          <h3>Slack</h3>
+          <p class="both-languages"><span data-l="ja">Raycastの使い方やTipsの共有と、イベント情報の発信。</span><span data-l="en">Raycast tips and how-tos, plus event announcements.</span></p>
+          <span class="btn btn-dark both-languages"><span data-l="ja">Slackに参加する</span><span data-l="en">Join the Slack</span></span>
+        </div>
+      </a>
+      <a class="place hair" href="https://raycast.connpass.com/" target="_blank" rel="noopener">
+        <div class="fig" aria-hidden="true">
+          <span class="fig-no">FIG_03</span>
+          <svg viewBox="0 0 280 230">
+            <path class="a" d="M24 148V152L164 222L256 176V172"/>
+            <path class="t" d="M164 218L256 172L116 102L24 148Z"/>
+            <path class="l" d="M106 125L146 145M86 135L126 155M66 145L90 157"/>
+            <g transform="matrix(1 .5 -1 .5 170 175)"><circle class="o" r="19" vector-effect="non-scaling-stroke"/><text class="k" y="5">参加</text></g>
+            <path class="l d lb" style="--lw:1.2s" d="M143.1 125V175M196.9 125V175"/>
+            <g class="mv" style="--y:50px"><g class="hv">
+              <path class="a" d="M143.1 59V125A26.9 13.4 0 0 0 196.9 125V59"/>
+              <ellipse class="t" cx="170" cy="59" rx="26.9" ry="13.4"/>
+              <path class="l" d="M152 71V130" stroke-opacity=".55"/>
+              <path d="M143.1 125A26.9 13.4 0 0 0 196.9 125" fill="none" stroke="var(--fo)"/>
+            </g></g>
+          </svg>
+        </div>
+        <div class="cap">
+          <h3>connpass</h3>
+          <p class="both-languages"><span data-l="ja">イベントの告知と参加登録は、ここから。</span><span data-l="en">Event pages and sign-ups live here.</span></p>
+          <span class="btn btn-dark both-languages"><span data-l="ja">connpassでイベントを見る</span><span data-l="en">See events on connpass</span></span>
+        </div>
+      </a>
+      <a class="place wide hair" href="https://x.com/Raycast0731" target="_blank" rel="noopener">
+        <div class="fig" aria-hidden="true">
+          <span class="fig-no">FIG_04</span>
+          <svg viewBox="0 0 400 230">
+            <path class="t" d="M262 212L314 186L262 160L210 186Z"/>
+            <path class="l d" d="M210 186H314M262 160V212M262 186L166 138"/>
+            <circle class="l" cx="166" cy="138" r="3"/>
+            <g class="mv" style="--x:70px;--y:35px;--cw:1s"><g transform="translate(6 .4) scale(.8)">
+              <path class="a c" d="M188 130L226 128L166 42Z"/>
+              <path class="a" d="M214 134L294 68L244 148Z"/><path class="t" d="M214 134L294 68L232 126Z"/>
+              <path class="a" d="M186 134L118 74L158 148Z"/><path class="t" d="M186 134L118 74L170 126Z"/>
+              <path class="t" d="M118 74L94 94L130 88Z"/>
+              <path class="a c" d="M158 148L200 126L244 148L200 172Z"/><path class="t" d="M158 148L200 126L244 148L200 152Z"/>
+              <path class="t" d="M170 140L206 140L224 38Z"/><path class="a" d="M206 140L232 140L224 38Z"/>
+            </g></g>
+          </svg>
+        </div>
+        <div class="cap">
+          <h3>X</h3>
+          <p class="both-languages"><span data-l="ja">@Raycast0731 をフォローすると、コミュニティの動きを追えます。</span><span data-l="en">Follow @Raycast0731 to keep up with the community.</span></p>
+          <span class="btn btn-dark both-languages"><span data-l="ja">Xをフォローする</span><span data-l="en">Follow on X</span></span>
+        </div>
+      </a>
     </div>
   </section>
 
-  <!-- CTA Section -->
-  <section class="section cta-section">
-    <div class="container">
-      <h2 class="cta-title">コミュニティに参加しよう</h2>
-      <p class="cta-description">
-        Raycast Community Japanでは、イベントの開催やSlackでの情報交換を行っています。
-      </p>
-      <div class="cta-buttons">
-        <a href="#" class="btn btn-primary">Slackに参加する</a>
-        <a href="https://x.com/Raycast0731" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-          Xをフォローする
-        </a>
-      </div>
+  <script is:inline>
+  // Each figure plays when its card scrolls into view, and again the next time it comes back. Until then it rests in its start pose, which is a complete drawing too.
+  (() => {
+    const cards = [...document.querySelectorAll('.place')];
+    if (!('IntersectionObserver' in window)) { cards.forEach((c) => c.classList.add('in')); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.intersectionRatio >= .45) e.target.classList.add('in'); else if (!e.isIntersecting) e.target.classList.remove('in'); }), { threshold: [0, .45] });
+    cards.forEach((c) => io.observe(c));
+  })();
+  </script>
+
+  <!-- a divider of light drawn in characters -->
+  <div class="asciiband" id="rayband" aria-hidden="true">
+    <canvas id="ray-dots"></canvas>
+    <canvas id="ray-beams"></canvas>
+  </div>
+
+  <!-- join -->
+  <section class="join" id="join">
+    <div class="join-plates" aria-hidden="true"><span class="plate"><img data-fig src="/fig/03-reception.svg" alt="" width="345" height="215"></span><span class="plate"><img data-fig src="/fig/06-noren.svg" alt="" width="340" height="262"></span></div>
+    <h2 class="both-languages"><span data-l="ja"><span class="ln">コミュニティに</span><span class="ln">参加しよう。</span></span><span data-l="en">Join the community.</span></h2>
+    <p class="both-languages">
+      <span data-l="ja">Slackでは、Raycastの使い方やTipsの共有、イベント情報の発信を行っています。</span>
+      <span data-l="en">On Slack we share Raycast tips and how-tos, and announce events.</span>
+    </p>
+    <div class="cta">
+      <a class="btn btn-dark both-languages" href="https://raycast.connpass.com/" target="_blank" rel="noopener" data-at="join"><span data-l="ja">connpassでイベントを見る</span><span data-l="en">See events on connpass</span></a>
+      <a class="btn btn-dark both-languages" href="https://x.com/Raycast0731" target="_blank" rel="noopener"><span data-l="ja">Xをフォローする</span><span data-l="en">Follow on X</span></a>
+      <a class="btn btn-dark both-languages" href="#"><span data-l="ja">Slackに参加する</span><span data-l="en">Join the Slack</span></a>
+      
     </div>
+    <div class="beamsband" aria-hidden="true"><div class="beams"></div></div>
   </section>
-</MainLayout>
+</main>
 
-<style>
-  /* Hero */
-  .hero {
-    padding-top: var(--spacing-2xl);
-  }
+<SiteFooter home />
 
-  .hero-vision {
-    font-size: 1.5rem;
-    color: var(--color-gray-700);
-    line-height: 1.6;
-    margin: 0;
-  }
+<script is:inline>
+// The community-object figures are separate SVG files. Loading one with #play starts its motion,
+// so each rests in its start pose until it scrolls into view, and plays again the next time it comes back.
+// With reduced motion the file itself skips the travel and shows the finished pose.
+(() => {
+  const figs = [...document.querySelectorAll('img[data-fig]')];
+  if (!('IntersectionObserver' in window)) { figs.forEach((f) => { f.src = f.getAttribute('src') + '#play'; }); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const img = e.target, base = img.getAttribute('src').split('#')[0];
+    if (e.intersectionRatio >= .6) { if (!img.dataset.on) { img.dataset.on = '1'; img.src = base + '#play'; } }
+    else if (!e.isIntersecting && img.dataset.on) { delete img.dataset.on; img.src = base; }
+  }), { threshold: [0, .6] });
+  figs.forEach((f) => io.observe(f));
+})();
+</script>
 
-  /* About Section */
-  .about-intro {
-    max-width: 700px;
-    margin-bottom: var(--spacing-2xl);
-    font-size: 1.125rem;
-    line-height: 1.8;
-    color: var(--color-gray-600);
-  }
+<script is:inline define:vars={{ MEMBERS: members }}>
+(() => {
+  const TXT = {
+    tbd: { ja: 'プロフィールは準備中です。', en: 'Profile coming soon.' },
+  };
+  // MEMBERS comes from the team content collection (see the frontmatter of this page).
 
-  .about-content {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--spacing-xl);
-    margin-bottom: var(--spacing-2xl);
-  }
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lang = 'ja';
+  let sel = 0;
 
-  .about-card {
-    padding: var(--spacing-xl);
-    border: 1px solid var(--color-gray-200);
-    border-radius: 12px;
-  }
-
-  .about-card h3 {
-    font-size: 1rem;
-    color: var(--color-gray-500);
-    margin-bottom: var(--spacing-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .about-card p {
-    font-size: 1.125rem;
-    margin: 0;
-  }
-
-  .about-cta {
-  }
-
-  /* Events Section */
-  .events-section {
-  }
-
-  .events-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--spacing-xl);
-    margin-bottom: var(--spacing-2xl);
-  }
-
-  .event-card {
-    display: block;
-    padding: var(--spacing-xl);
-    background-color: var(--color-white);
-    border: 1px solid var(--color-gray-200);
-    border-radius: 12px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .event-card:hover {
-    opacity: 1;
-    border-color: var(--color-black);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-
-  .event-date {
-    display: block;
-    font-size: 0.875rem;
-    color: var(--color-gray-500);
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .event-title {
-    font-size: 1.125rem;
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .event-location {
-    font-size: 0.875rem;
-    color: var(--color-gray-500);
-    margin: 0;
-  }
-
-  .no-events {
-    color: var(--color-gray-500);
-    padding: var(--spacing-2xl) 0;
-  }
-
-  .events-cta {
-    display: flex;
-    gap: var(--spacing-md);
-    flex-wrap: wrap;
-  }
-
-  /* Partners Section */
-  .partners-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--spacing-xl);
-  }
-
-  .partner-card {
-    display: block;
-    padding: var(--spacing-xl);
-    background-color: var(--color-white);
-    border: 1px solid var(--color-gray-200);
-    border-radius: 12px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .partner-card:hover {
-    opacity: 1;
-    border-color: var(--color-black);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-
-  .partner-name {
-    display: block;
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .partner-description {
-    font-size: 0.875rem;
-    color: var(--color-gray-500);
-    margin: 0;
-  }
-
-  /* CTA Section */
-  .cta-section {
-  }
-
-  .cta-title {
-    margin-bottom: var(--spacing-md);
-  }
-
-  .cta-description {
-    color: var(--color-gray-600);
-    max-width: 500px;
-    margin-bottom: var(--spacing-xl);
-  }
-
-  .cta-buttons {
-    display: flex;
-    gap: var(--spacing-md);
-    flex-wrap: wrap;
-  }
-
-  @media (max-width: 768px) {
-    .hero-vision {
-      font-size: 1.25rem;
+  // ----- sound: drawn as numbers once, on first use, then played like samples.
+  // Only the member keys (1 to 8) and the かな / 英数 keys make a sound.
+  const Sound = (() => {
+    let ctx = null, out = null, bufs = null, on = true;
+    try { on = localStorage.getItem('rcj-sound') !== 'off'; } catch { /* storage unavailable */ }
+    function tone(d, sr, at, f, amp, decay, f2) { // a decaying sine, optionally gliding to f2
+      const i0 = Math.floor(at * sr), n = Math.min(d.length, i0 + Math.ceil(decay * 8 * sr));
+      let ph = 0;
+      for (let i = i0; i < n; i++) {
+        const t = (i - i0) / sr, fr = f2 ? f + (f2 - f) * Math.min(1, t / (decay * 2)) : f;
+        ph += 2 * Math.PI * fr / sr;
+        d[i] += Math.sin(ph) * amp * Math.min(1, t / .002) * Math.exp(-t / decay);
+      }
     }
+    function noise(d, sr, at, dur, amp, fc, q) { // noise through a resonator: the tap of plastic
+      const i0 = Math.floor(at * sr), n = Math.floor(dur * sr), w = 2 * Math.PI * fc / sr, r = Math.max(.5, 1 - w / (2 * q));
+      const a1 = 2 * r * Math.cos(w), a2 = -r * r;
+      let y1 = 0, y2 = 0, seed = 1 + Math.floor(fc + at * 9973);
+      for (let i = 0; i < n * 5 && i0 + i < d.length; i++) {
+        seed = (seed * 16807) % 2147483647;
+        const x = i < n ? (seed / 1073741823.5 - 1) * (1 - i / n) : 0, y = x * (1 - r) + a1 * y1 + a2 * y2;
+        y2 = y1; y1 = y; d[i0 + i] += y * amp * 6;
+      }
+    }
+    function buf(secs, draw) { // fade the last 40ms and bring the peak to 0.9
+      const sr = ctx.sampleRate, b = ctx.createBuffer(1, Math.ceil(secs * sr), sr), d = b.getChannelData(0);
+      draw(d, sr);
+      const n = d.length, tail = Math.floor(.04 * sr);
+      let peak = 0;
+      for (let i = 0; i < n; i++) { if (i >= n - tail) d[i] *= (n - i) / tail; peak = Math.max(peak, Math.abs(d[i])); }
+      if (peak > 0) for (let i = 0; i < n; i++) d[i] *= .9 / peak;
+      return b;
+    }
+    function drawAll() {
+      return {
+        // コト: a mechanical switch of the deep, rounded kind. コ is the key bottoming out, ト is it coming back up.
+        koto: buf(.22, (d, sr) => {
+          noise(d, sr, 0, .004, .5, 2800, 2.2);     // コ: the stem lands, a short dry tap
+          noise(d, sr, .001, .016, 1, 440, 4.5);    // the case answers: the round "o" of コ
+          noise(d, sr, .001, .012, .6, 900, 4);     // the plate above it
+          tone(d, sr, .001, 200, .6, .016, 130);    // the body under it, which keeps it deep
+          noise(d, sr, .088, .003, .38, 3600, 2.5); // ト: the key tops out on its way back, lighter and drier
+          noise(d, sr, .089, .011, .5, 560, 4.5);
+          noise(d, sr, .089, .008, .36, 1150, 4);
+          tone(d, sr, .089, 260, .22, .012, 180);
+        }),
+      };
+    }
+    function wake() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC(); out = ctx.createGain(); out.gain.value = .5; out.connect(ctx.destination); bufs = drawAll();
+      }
+      return true;
+    }
+    function play(name, o = {}) {
+      if (!on || !wake()) return;
+      const asked = performance.now();
+      const start = () => {
+        if (performance.now() - asked > 300) return; // never let presses pile up behind a suspended context
+        const s = ctx.createBufferSource(), g = ctx.createGain();
+        s.buffer = bufs[name]; s.playbackRate.value = o.rate || 1; g.gain.value = o.vol == null ? 1 : o.vol;
+        s.connect(g); g.connect(out); s.start(ctx.currentTime + (o.when || 0));
+      };
+      if (ctx.state === 'running') start(); else ctx.resume().then(start).catch(() => {});
+    }
+    function set(next) { on = next; try { localStorage.setItem('rcj-sound', on ? 'on' : 'off'); } catch { /* storage unavailable */ } }
+    return { play, set, get on() { return on; }, peek: () => (wake() ? bufs : null) };
+  })();
+  window.rcjSound = Sound; // for checking the buffers from the console
+  // Each key knocks at a slightly different pitch, the way keys on one board never sound quite alike.
+  const keySound = (i) => Sound.play('koto', { rate: .92 + i * .03, vol: .9 });
+  // The wider かな and 英数 keys sit lower.
+  const langSound = (l) => Sound.play('koto', { rate: l === 'ja' ? .78 : .86, vol: 1 });
 
-    .about-content,
-    .events-grid {
-      grid-template-columns: 1fr;
+  // ----- portraits, with an initials fallback if the image cannot load
+  const placeholder = (m) => 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1b1c1e"/>' +
+    '<text x="50" y="60" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="30" font-weight="500" fill="#9c9c9d">' +
+    m.name.split(' ').map((w) => w[0]).join('') + '</text></svg>');
+  const setFace = (img, m) => {
+    const photo = m.face;
+    if (!photo) { img.onerror = null; img.src = placeholder(m); return; } // no photo yet: show the initials
+    img.onerror = () => { img.onerror = null; img.src = placeholder(m); };
+    img.src = photo;
+  };
+
+  // ----- team keys
+  const mrow = $('#mrow');
+  MEMBERS.forEach((m, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'mslot';
+    slot.innerHTML =
+      '<div class="mbox"><i class="glow" aria-hidden="true"></i>' +
+      '<button class="mkey" type="button" role="tab" aria-controls="readout">' +
+      '<span class="legend" aria-hidden="true">' + (i + 1) + '</span>' +
+      '<img class="face" alt="" width="200" height="200" loading="lazy"></button></div>' +
+      '<div class="mname"></div>';
+    const btn = $('.mkey', slot);
+    btn.setAttribute('aria-label', m.name);
+    $('.mname', slot).textContent = m.name;
+    setFace($('.face', slot), m);
+    btn.addEventListener('click', () => { keySound(i); show(i); });
+    btn.addEventListener('focus', () => { if (sel !== i) show(i); });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(sel + (e.key === 'ArrowRight' ? 1 : -1), { focus: true }); keySound(sel); }
+      else if (e.key === 'Enter') { e.preventDefault(); $('#rd-link').click(); }
+    });
+    mrow.appendChild(slot);
+  });
+  const slots = $$('.mslot', mrow);
+
+  // Text that exists in both languages is written into both at once (see .both-languages in the CSS).
+  const fillBoth = (el, text) => { $('[data-l="ja"]', el).textContent = text.ja; $('[data-l="en"]', el).textContent = text.en; };
+
+  function renderReadout() {
+    const m = MEMBERS[sel];
+    const photo = $('#rd-photo');
+    setFace(photo, m);
+    photo.alt = m.name;
+    $('#rd-name').textContent = m.name;
+    const handle = m.handle ? ' · ' + m.handle : '';
+    fillBoth($('.rd-role'), { ja: 'コアメンバー' + handle, en: 'Core member' + handle });
+    ['ja', 'en'].forEach((l) => {
+      const list = $('#rd-tags [data-l="' + l + '"] .tags');
+      list.innerHTML = '';
+      m.tags.forEach((t) => { const li = document.createElement('li'); li.textContent = t[l]; list.appendChild(li); });
+    });
+    const bio = $('#rd-bio');
+    fillBoth(bio, m.bio || TXT.tbd);
+    bio.style.color = m.bio ? '' : 'var(--muted)';
+    const hl = $('#rd-hl');
+    hl.hidden = !m.hl;
+    fillBoth(hl, m.hl || { ja: '', en: '' });
+    $('#rd-link').href = m.link;
+  }
+
+  function show(i, opts = {}) {
+    sel = (i + MEMBERS.length) % MEMBERS.length;
+    slots.forEach((s, k) => {
+      const on = k === sel;
+      const b = $('.mkey', s);
+      s.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on);
+      b.tabIndex = on ? 0 : -1;
+    });
+    renderReadout();
+    const body = $('#rd-body');
+    body.classList.remove('swap'); void body.offsetWidth; body.classList.add('swap');
+    if (opts.focus) $('.mkey', slots[sel]).focus({ preventScroll: true });
+    if (opts.reveal) {
+      const r = mrow.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > innerHeight) $('#team').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     }
   }
-</style>
+
+  // ----- language: the 英数 / かな keys
+  const stage = $('#stage');
+  function placeGlow() {
+    const key = $('.slot.on .key', stage);
+    if (!key) return;
+    const a = key.getBoundingClientRect(), b = stage.getBoundingClientRect();
+    stage.style.setProperty('--glow-x', (a.left + a.width / 2 - b.left) + 'px');
+  }
+  function setLang(next) {
+    lang = next;
+    root.dataset.lang = next;
+    root.lang = next;
+    $$('[data-setlang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.setlang === next));
+    $$('.slot', stage).forEach((s) => s.classList.toggle('on', s.dataset.slot === next));
+    placeGlow();
+    useScript();
+  }
+  function tap(el) { if (!el) return; el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 160); }
+  $$('[data-setlang]').forEach((b) => b.addEventListener('click', () => { langSound(b.dataset.setlang); setLang(b.dataset.setlang); }));
+
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    // Physical JIS keys: かな reports code "Lang1", 英数 reports "Lang2".
+    if (e.code === 'Lang1' || e.key === 'KanaMode' || e.key === 'Hiragana') { langSound('ja'); setLang('ja'); tap($('.key.live[data-setlang="ja"]')); return; }
+    if (e.code === 'Lang2' || e.key === 'Eisu' || e.key === 'Alphanumeric') { langSound('en'); setLang('en'); tap($('.key.live[data-setlang="en"]')); return; }
+    if (/^[1-9]$/.test(e.key) && +e.key <= MEMBERS.length) { const i = +e.key - 1; keySound(i); tap($('.mkey', slots[i])); show(i, { reveal: true }); return; }
+    if (e.key === 'm' || e.key === 'M') toggleSound();
+  });
+
+  // ----- sound on / off (the M key, or the button in the hint bar)
+  const sndBtn = $('#snd');
+  function paintSound() {
+    sndBtn.setAttribute('aria-pressed', Sound.on);
+    fillBoth($('#snd-label'), Sound.on ? { ja: '音 オン', en: 'Sound on' } : { ja: '音 オフ', en: 'Sound off' });
+  }
+  function toggleSound() { Sound.set(!Sound.on); paintSound(); if (Sound.on) Sound.play('koto', { vol: .9 }); }
+  sndBtn.addEventListener('click', toggleSound);
+
+  // ----- init
+  paintSound();
+  root.dataset.lang = lang;
+  root.lang = lang;
+  show(0);
+  placeGlow();
+  addEventListener('resize', placeGlow);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeGlow);
+  setTimeout(() => stage.classList.add('lit'), reduce ? 0 : 1100);
+
+  // ----- above the footer: beams of light, drawn with a character ramp on a fixed grid
+  const band = $('#rayband'), dotsCv = $('#ray-dots'), beamsCv = $('#ray-beams');
+  const CH = 16, SLANT = .52; // same lean as the beams in rays.webp
+  // The band is written in whichever script the page is in. 英数: the classic ASCII shading ramp.
+  // かな: the light is written with the name itself, れいきゃすと, kept in reading order.
+  // There the brightness is carried by colour alone, so the word stays legible.
+  const SCRIPT = {
+    en: { cw: 9, font: '12px "IBM Plex Mono", ui-monospace, Menlo, monospace', ramp: [' ', '.', ':', '-', '=', '+', '*', '#'] },
+    ja: { cw: 14, font: '12px "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif', word: ['れ', 'い', 'き', 'ゃ', 'す', 'と'] },
+  };
+  let script = SCRIPT[lang], CW = script.cw;
+  const RAMP = SCRIPT.en.ramp;
+  const HUES = { red: [255, 99, 99], blue: [86, 194, 255], violet: [216, 172, 255], yellow: [255, 197, 51] };
+  const mixc = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const PAL = {};
+  Object.keys(HUES).forEach((name) => {
+    const h = HUES[name];
+    PAL[name] = RAMP.map((_, lv) => {
+      const t = lv / 7;
+      const c = t < .8 ? mixc(mixc([7, 8, 10], h, .24), h, t / .8) : mixc(h, [255, 255, 255], (t - .8) / .2 * .6);
+      return 'rgb(' + c.join(',') + ')';
+    });
+  });
+  // Mostly red. Three thin beams carry the other colours.
+  const BEAMS = [
+    { c: .15, w: 28, b: .72, hue: 'violet', ph: 0, sp: .00021 },
+    { c: .32, w: 70, b: 1, hue: 'red', ph: 1.7, sp: .00013 },
+    { c: .5, w: 22, b: .88, hue: 'blue', ph: 3.1, sp: .00027 },
+    { c: .66, w: 88, b: .9, hue: 'red', ph: 4.4, sp: .00011 },
+    { c: .86, w: 26, b: .72, hue: 'yellow', ph: 5.6, sp: .00023 },
+  ];
+  const noise = (c, r, t) => {
+    let n = (Math.imul(c, 374761393) + Math.imul(r, 668265263) + Math.imul(t, 1274126177)) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+  let W = 0, H = 0, cols = 0, rows = 0, dpr = 1;
+  function prep(cv) {
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.font = script.font; g.textAlign = 'center'; g.textBaseline = 'middle';
+    return g;
+  }
+  function drawDots() {
+    const g = prep(dotsCv);
+    g.fillStyle = '#242528';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) g.fillText('.', c * CW + CW / 2, r * CH + CH / 2);
+  }
+  function drawBeams(time) {
+    const g = prep(beamsCv);
+    const span = W + H * SLANT, tick = Math.floor(time / 170);
+    const centers = BEAMS.map((b) => b.c * span + Math.sin(time * b.sp + b.ph) * 60);
+    const gains = BEAMS.map((b) => b.b * (.82 + .18 * Math.sin(time * b.sp * 1.7 + b.ph * 2)));
+    const buckets = {};
+    for (let r = 0; r < rows; r++) {
+      const y = r * CH + CH / 2;
+      const t = (r + .5) / rows;
+      const rise = Math.exp(-Math.pow((t - .5) / .3, 2)); // strongest through the middle of the band
+      for (let c = 0; c < cols; c++) {
+        const x = c * CW + CW / 2, u = x + SLANT * y;
+        let v = 0, top = 0, lead = 0;
+        for (let i = 0; i < BEAMS.length; i++) {
+          const d = (u - centers[i]) / BEAMS[i].w;
+          if (d > 3 || d < -3) continue;
+          const a = gains[i] * Math.exp(-d * d);
+          v += a;
+          if (a > top) { top = a; lead = i; }
+        }
+        if (v < .04) continue;
+        v = Math.min(1, v) * rise * (.8 + .2 * noise(c, r, tick));
+        const lv = Math.min(7, Math.floor(v * 8));
+        if (lv < 1) continue;
+        const key = BEAMS[lead].hue + lv;
+        (buckets[key] || (buckets[key] = [])).push(x, y, c + r); // c + r: the word steps one place per row, along the lean
+      }
+    }
+    for (const key in buckets) {
+      const arr = buckets[key], lv = +key.slice(-1);
+      g.fillStyle = PAL[key.slice(0, -1)][lv];
+      const word = script.word;
+      for (let i = 0; i < arr.length; i += 3) g.fillText(word ? word[arr[i + 2] % word.length] : script.ramp[lv], arr[i], arr[i + 1]);
+    }
+  }
+  function sizeBand() {
+    const r = band.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    [dotsCv, beamsCv].forEach((cv) => { cv.width = W * dpr; cv.height = H * dpr; });
+    cols = Math.ceil(W / CW); rows = Math.ceil(H / CH);
+    drawDots();
+    drawBeams(performance.now());
+  }
+  let bandVisible = false, lastBeam = 0;
+  function beamLoop(now) {
+    if (bandVisible && !document.hidden && now - lastBeam > 66) { lastBeam = now; drawBeams(now); }
+    requestAnimationFrame(beamLoop);
+  }
+  function useScript() { // called on start and whenever かな / 英数 changes the language
+    script = SCRIPT[lang]; CW = script.cw;
+    sizeBand();
+    if (document.fonts && document.fonts.load) document.fonts.load(script.font, (script.word || script.ramp).join('')).then(sizeBand).catch(() => {});
+  }
+  useScript();
+  addEventListener('resize', sizeBand);
+  if (!reduce) {
+    new IntersectionObserver((es) => { bandVisible = es[0].isIntersecting; }).observe(band);
+    requestAnimationFrame(beamLoop);
+  }
+})();
+</script>
+</BaseLayout>

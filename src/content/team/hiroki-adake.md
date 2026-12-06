@@ -3,7 +3,7 @@ name: 'Hiroki Adake'
 role: 'コアメンバー'
 bio: 'TBD'
 avatar: '/hiroki-adake.png'
-order: 2
+order: 3
 social:
   x: ''
   github: ''

@@ -1,15 +1,19 @@
 ---
 name: 'Munenori Koyasu'
-role: 'コアメンバー'
-bio: 'TBD'
+role: 'コアメンバー / Co-founder'
+bio: 'Raycast日本コミュニティの立ち上げ。'
+en:
+  role: 'Core member / Co-founder'
+  bio: 'Started the Raycast community in Japan.'
 avatar: '/munenori-koyasu.jpg'
 order: 6
 social:
   x: ''
   github: ''
 
-expertise:
-  - event-planning
+# タグは一旦外している。戻すときはコメントを外す
+# expertise:
+#   - event-planning
 
 achievements:
   - title: 'TBD'

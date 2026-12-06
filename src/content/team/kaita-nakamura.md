@@ -1,15 +1,18 @@
 ---
 name: 'Kaita Nakamura'
-role: 'コアメンバー'
-bio: 'TBD'
+role: 'Core Team Lead'
+bio: '日本コミュニティの拡大とユーザーに向き合う活動全般をリードする。'
+en:
+  bio: 'Leads the growth of the Japan community and all the work that faces its users.'
 avatar: '/kaita-nakamura.jpg'
 order: 1
 social:
   x: ''
   github: ''
 
-expertise:
-  - event-planning
+# タグは一旦外している。戻すときはコメントを外す
+# expertise:
+#   - event-planning
 
 achievements:
   - title: 'TBD'

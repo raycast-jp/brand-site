@@ -1,7 +1,9 @@
 ---
 name: 'Masaya Takizawa'
 role: 'コアメンバー'
-bio: 'TBD'
+bio: '日本コミュニティの公式ウェブサイトのデザインを担当。'
+en:
+  bio: 'Designed the Japan community’s official website.'
 avatar: '/masaya-takizawa.jpg'
 order: 8
 handle: 'takizawave'

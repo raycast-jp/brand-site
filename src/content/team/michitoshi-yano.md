@@ -1,20 +1,22 @@
 ---
 name: 'Michitoshi Yano'
-role: 'コアメンバー'
-bio: 'Raycast Community Japanのコアメンバーとして、イベント企画やパートナーシップ構築を担当しています。'
+role: 'コアメンバー / Co-founder'
+bio: 'Raycast日本コミュニティの立ち上げ。'
 avatar: '/michitoshi-yano.png'
 order: 7
 en:
-  bio: 'As a core member of Raycast Community Japan, I work on event planning and partnerships.'
+  role: 'Core member / Co-founder'
+  bio: 'Started the Raycast community in Japan.'
   highlight: 'Planned the community’s main events'
 social:
   x: 'https://x.com/nagauta_jp'
   github: 'https://github.com/nagauta'
 
-expertise:
-  - event-planning
-  - story-writing
-  - partnership
+# タグは一旦外している。戻すときはコメントを外す
+# expertise:
+#   - event-planning
+#   - story-writing
+#   - partnership
 
 achievements:
   - title: '主要イベントの企画立案'

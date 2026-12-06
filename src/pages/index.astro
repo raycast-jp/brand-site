@@ -18,6 +18,8 @@ const expertiseLabels: Record<string, Both> = {
   'story-writing': { ja: 'story writing', en: 'Story writing' },
   'partnership': { ja: 'パートナーシップ構築', en: 'Partnerships' },
 };
+// English for the roles written in Japanese; a role already in English is shown as it is
+const roleLabels: Record<string, string> = { 'コアメンバー': 'Core member' };
 // "TBD" in a profile means "not written yet"
 const written = (text?: string) => (text && text !== 'TBD' ? text : undefined);
 // small copies (336px) of the portraits, in public/members/. A member without one falls back to the full-size avatar.
@@ -40,6 +42,7 @@ const members = team.map(({ id, data }) => {
   return {
     slug: id,
     name: data.name,
+    role: { ja: data.role, en: data.en?.role ?? roleLabels[data.role] ?? data.role },
     handle: data.handle ?? null,
     face: face(id, data.avatar),
     tags: (data.expertise ?? []).map((t) => expertiseLabels[t]),
@@ -530,7 +533,8 @@ const asciiArt = String.raw`<span class="lbl">detour</span>    o--+  +------+   
     photo.alt = m.name;
     $('#rd-name').textContent = m.name;
     const handle = m.handle ? ' · ' + m.handle : '';
-    fillBoth($('.rd-role'), { ja: 'コアメンバー' + handle, en: 'Core member' + handle });
+    fillBoth($('.rd-role'), { ja: m.role.ja + handle, en: m.role.en + handle });
+    $('#rd-tags').style.display = m.tags.length ? '' : 'none'; // no tags: no empty row
     ['ja', 'en'].forEach((l) => {
       const list = $('#rd-tags [data-l="' + l + '"] .tags');
       list.innerHTML = '';

@@ -30,21 +30,24 @@ npm run deploy    # Build and deploy to Cloudflare Pages
 ```
 src/
 ├── pages/           # Astro page routes
-│   ├── index.astro  # Home page
-│   ├── about.astro  # About page
-│   ├── events/      # Event pages (index + [...slug].astro dynamic route)
-│   └── team/        # Team pages (index + [...slug].astro dynamic route)
+│   ├── index.astro  # Home page (hero, About, Team, Events, Places, Join — bilingual ja/en)
+│   └── team/        # Team detail pages ([...slug].astro dynamic route)
 ├── layouts/
-│   ├── BaseLayout.astro  # HTML structure, head/meta, analytics
-│   └── MainLayout.astro  # Header + footer wrapper
-├── components/      # Reusable Astro components (Header, Footer)
+│   ├── BaseLayout.astro  # HTML structure, head/meta, fonts, analytics
+│   └── MainLayout.astro  # Nav + footer wrapper for the sub pages
+├── components/      # Reusable Astro components (SiteNav, SiteFooter)
 ├── content/         # Astro Content Collections (markdown)
-│   ├── events/      # Event markdown files
-│   └── team/        # Team member markdown files
+│   ├── events/      # Event markdown files (not rendered at the moment; the home page timeline is a list in index.astro)
+│   └── team/        # Team member markdown files (also feed the home page's Team section)
 ├── styles/
-│   └── global.css   # Global styles, CSS custom properties
+│   ├── global.css   # Design tokens, base styles, shared buttons; legacy variables for the team detail pages
+│   ├── nav.css      # Floating nav
+│   ├── footer.css   # Footer
+│   └── home.css     # Home page sections
 └── content.config.ts # Content Collections schema definitions
 ```
+
+`/about`, `/team` and `/events` redirect to `/#about`, `/#team` and `/#events` (see `astro.config.mjs`).
 
 ### Layout Hierarchy
 ```
@@ -57,10 +60,11 @@ Events and team members are managed via Astro Content Collections with markdown 
 - **Team:** name, role, bio, avatar, social links, contributions timeline
 
 ### CSS Architecture
-- CSS custom properties for colors, spacing, typography
-- Scoped styles in Astro component `<style>` tags
-- Mobile-first responsive design (breakpoint: 768px)
-- System fonts with monospace fallback
+- Dark theme; design tokens (colors, shadows, fonts) are CSS custom properties in `global.css` `:root`
+- Home page, nav and footer use plain global CSS files in `src/styles/` (the home page script builds DOM, so the styles are not scoped)
+- Sub pages (team detail) keep scoped `<style>` tags and the older `--color-*` / `--spacing-*` variables, remapped to the dark palette
+- Bilingual text on the home page: `data-l="ja"` / `data-l="en"` inside `.both-languages`; the current language is `<html data-lang>`
+- Fonts from Google Fonts: Inter, Noto Sans JP, IBM Plex Mono
 
 ## Key Files
 

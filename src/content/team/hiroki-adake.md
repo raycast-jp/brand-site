@@ -1,15 +1,18 @@
 ---
 name: 'Hiroki Adake'
 role: 'コアメンバー'
-bio: 'TBD'
+bio: '日本コミュニティのマーチのデザイン制作、成長戦略の立案をリード。'
+en:
+  bio: 'Leads the design of the Japan community’s merch and the planning of its growth strategy.'
 avatar: '/hiroki-adake.png'
-order: 2
+order: 3
 social:
   x: ''
   github: ''
 
-expertise:
-  - event-planning
+# タグは一旦外している。戻すときはコメントを外す
+# expertise:
+#   - event-planning
 
 achievements:
   - title: 'TBD'

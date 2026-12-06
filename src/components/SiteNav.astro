@@ -1,0 +1,25 @@
+---
+import '../styles/nav.css';
+
+interface Props {
+  /** The home page is bilingual and shows the 英数 / かな switch. */
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+---
+
+<div id="top"></div>
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href={home ? '#top' : '/'}><img class="mark" src="/logo.png" alt="" width="24" height="24" /><span>Raycast Community Japan</span></a>
+    {home && (
+      <div class="nav-right">
+        <div class="langmini" role="group" aria-label="Language">
+          <button type="button" data-setlang="en" aria-pressed="false"><span class="sr">English</span><span aria-hidden="true">英数</span></button>
+          <button type="button" data-setlang="ja" aria-pressed="true"><span class="sr">日本語</span><span aria-hidden="true">かな</span></button>
+        </div>
+      </div>
+    )}
+  </nav>
+</div>

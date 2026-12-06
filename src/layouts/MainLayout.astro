@@ -1,7 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
   title: string;
@@ -13,15 +13,17 @@ const { title, description, ogImage } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} ogImage={ogImage}>
-  <Header />
-  <main class="main">
+  <SiteNav />
+  <main class="main legacy">
     <slot />
   </main>
-  <Footer />
+  <SiteFooter />
 </BaseLayout>
 
 <style>
   .main {
-    min-height: calc(100vh - var(--header-height) - 200px);
+    /* clears the floating nav */
+    padding-top: calc(104px + env(safe-area-inset-top, 0px));
+    min-height: calc(100vh - 200px);
   }
 </style>

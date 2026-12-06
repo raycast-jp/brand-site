@@ -1,28 +1,118 @@
-/* Reset & Base Styles */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* ---------- tokens ---------- */
+:root {
+  --bg: #07080a;
+  --loud: #fff;
+  --text: #9c9c9d;
+  --muted: #6a6b6c;
+  --red: #ff6363;
+  --red-soft: #ffcdcd;
+  --red-faint: #130d0e;
+  --line: #ffffff0f;
+  --card: linear-gradient(137deg, #111214 4.87%, #0c0d0f 75.88%);
+  --key: radial-gradient(75% 75% at 50% 91.9%, #131416 0%, #0d0e10 100%);
+  --key-shadow: 0 1.5px .5px 2.5px #0006, 0 0 .5px 1px #000, inset 0 2px 1px 1px #00000040, inset 0 1px 1px 1px #ffffff33;
+  --key-shadow-down: 0 0 0 0 #0000, 0 0 .5px 1px #000, inset 0 2px 1px 1px #00000040, inset 0 1px 1px 0 #ffffff26;
+  --out: cubic-bezier(.23, 1, .32, 1);
+  /* Japanese is set in Noto Sans JP, loaded from Google Fonts, so it looks the same on every device
+     and has the three weights the page uses (400, 500, 600). Hiragino only stands in while it loads. */
+  --jp: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN";
+  --sans: "Inter", var(--jp), system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --wrap: 1060px;
+  --gl: max(20px, env(safe-area-inset-left, 0px));
+  --gr: max(20px, env(safe-area-inset-right, 0px));
+  color-scheme: dark;
 }
 
-:root {
-  --color-black: #000000;
-  --color-white: #ffffff;
-  --color-gray-50: #fafafa;
-  --color-gray-100: #f5f5f5;
-  --color-gray-200: #e5e5e5;
-  --color-gray-300: #d4d4d4;
-  --color-gray-400: #a3a3a3;
-  --color-gray-500: #737373;
-  --color-gray-600: #525252;
-  --color-gray-700: #404040;
-  --color-gray-800: #262626;
-  --color-gray-900: #171717;
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 16px/1.7 var(--sans); letter-spacing: .01em;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid #ffffff80; outline-offset: 3px; border-radius: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not([data-lang="en"]) [data-l="en"], html[data-lang="en"] [data-l="ja"] { display: none !important; }
+/* Where a language switch must not move anything: both languages sit in the same cell and the
+   unused one is only made invisible, so the block is always as large as its larger language. */
+:root .both-languages { display: grid; grid-template-columns: minmax(0, 1fr); } /* ":root" keeps this ahead of rules like ".rd-hints span" */
+:root .both-languages > [data-l] { grid-area: 1 / 1; display: block !important; }
+html:not([data-lang="en"]) .both-languages > [data-l="en"], html[data-lang="en"] .both-languages > [data-l="ja"] { visibility: hidden; }
 
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-  --font-mono: 'SF Mono', 'Menlo', 'Monaco', 'Consolas', monospace;
+/* gradient hairline: brighter at the top-left and bottom-right corners */
+.hair { position: relative; isolation: isolate; }
+.hair::before {
+  content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none; z-index: 3;
+  background: linear-gradient(135deg, #ffffff1a, #ffffff0f 38%, #ffffff0f 62%, #ffffff1a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* ---------- keycap buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 36px; padding: 8px 14px; border: 0; border-radius: 8px;
+  font: 500 14px/16px var(--sans); letter-spacing: .2px; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color .2s, box-shadow .2s ease-in-out, transform .1s ease-in-out;
+}
+.btn:active { transform: translateY(1px); }
+:root .btn.both-languages { display: inline-grid; grid-template-columns: auto; justify-items: center; }
+.btn .both-languages { justify-items: center; }
+.btn-light {
+  color: #2f3031; background: #e6e6e6;
+  box-shadow: 0 0 0 2px #00000080, 0 0 14px #ffffff30, inset 0 -1px .4px #00000033, inset 0 1px .4px #fff;
+}
+.btn-light:hover { background: #fff; }
+.btn-dark {
+  color: #fff; background: linear-gradient(#ffffff08, #ffffff1a);
+  box-shadow: inset 0 1px #ffffff0d, 0 0 0 1px #ffffff40, inset 0 -1px #00000033;
+}
+.btn-dark:hover { box-shadow: inset 0 1px #ffffff0d, 0 0 0 1px #ffffff80, inset 0 -1px #00000033; }
+.btn-dark:active { box-shadow: inset 0 1px #ffffff0d, 0 0 0 1px #ffffff26, inset 0 -1px #00000033; }
+kbd {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px;
+  font: 500 11px/1 var(--sans); color: #ffffff99; box-shadow: inset 0 0 0 1px #ffffff33;
+}
+
+/* the logo mark, shared by the nav and the footer */
+.mark {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; color: var(--red-soft); text-shadow: 0 0 5px var(--red);
+  background: linear-gradient(180deg, #161616, #222); box-shadow: var(--key-shadow);
+}
+img.mark { object-fit: cover; background: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- legacy pages (events, team detail) ----------
+   These pages predate the redesign. Their own styles use the variables below,
+   remapped here to the dark palette so they sit under the same nav and footer. */
+:root {
+  --color-black: #ffffff;
+  --color-white: #0c0d0f;
+  --color-gray-50: #111214;
+  --color-gray-100: #ffffff0d;
+  --color-gray-200: #ffffff14;
+  --color-gray-300: #ffffff26;
+  --color-gray-400: #6a6b6c;
+  --color-gray-500: #6a6b6c;
+  --color-gray-600: #9c9c9d;
+  --color-gray-700: #ffffffcc;
+  --color-gray-800: #ffffffd9;
+  --color-gray-900: #ffffff;
+
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
 
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -33,140 +123,35 @@
   --spacing-3xl: 4rem;
   --spacing-4xl: 6rem;
 
-  --max-width: 1200px;
-  --header-height: 64px;
+  --max-width: var(--wrap);
 }
-
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: var(--font-sans);
-  line-height: 1.6;
-  color: var(--color-black);
-  background-color: var(--color-white);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Typography */
-h1, h2, h3, h4, h5, h6 {
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
-h1 {
-  font-size: 2.5rem;
-}
-
-h2 {
-  font-size: 2rem;
-}
-
-h3 {
-  font-size: 1.5rem;
-}
-
-h4 {
-  font-size: 1.25rem;
-}
-
-p {
-  margin-bottom: var(--spacing-md);
-}
-
-a {
-  color: var(--color-black);
-  text-decoration: none;
-  transition: opacity 0.2s ease;
-}
-
-a:hover {
-  opacity: 0.7;
-}
-
-/* Container */
-.container {
-  width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 var(--spacing-lg);
-}
-
-/* Button */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-sm) var(--spacing-lg);
-  font-size: 1rem;
-  font-weight: 600;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 2px solid transparent;
-}
-
+:where(.legacy) *, :where(.legacy) *::before, :where(.legacy) *::after { margin: 0; padding: 0; }
+:where(.legacy) :is(h1, h2, h3, h4, h5, h6) { color: var(--loud); font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+:where(.legacy) h1 { font-size: 2.5rem; }
+:where(.legacy) h2 { font-size: 2rem; }
+:where(.legacy) h3 { font-size: 1.5rem; }
+:where(.legacy) h4 { font-size: 1.25rem; }
+:where(.legacy) p { margin-bottom: var(--spacing-md); }
+:where(.legacy) a { text-decoration: none; transition: opacity .2s ease; }
+:where(.legacy) a:hover { opacity: .7; }
+:where(.legacy) img { display: inline; }
+.legacy .container { width: 100%; max-width: var(--max-width); margin: 0 auto; padding: 0 var(--gr) 0 var(--gl); }
+.legacy .section { padding: var(--spacing-3xl) 0; }
+.legacy .section-title { margin-bottom: var(--spacing-2xl); }
+.legacy .btn { padding: 8px 14px; }
+.legacy .btn:hover { opacity: 1; }
 .btn-primary {
-  background-color: var(--color-black);
-  color: var(--color-white);
-  border-color: var(--color-black);
+  color: #2f3031; background: #e6e6e6;
+  box-shadow: 0 0 0 2px #00000080, 0 0 14px #ffffff30, inset 0 -1px .4px #00000033, inset 0 1px .4px #fff;
 }
-
-.btn-primary:hover {
-  background-color: var(--color-white);
-  color: var(--color-black);
-  opacity: 1;
-}
-
+.btn-primary:hover { background: #fff; }
 .btn-secondary {
-  background-color: var(--color-white);
-  color: var(--color-black);
-  border-color: var(--color-black);
+  color: #fff; background: linear-gradient(#ffffff08, #ffffff1a);
+  box-shadow: inset 0 1px #ffffff0d, 0 0 0 1px #ffffff40, inset 0 -1px #00000033;
 }
-
-.btn-secondary:hover {
-  background-color: var(--color-black);
-  color: var(--color-white);
-  opacity: 1;
-}
-
-/* Section */
-.section {
-  padding: var(--spacing-3xl) 0;
-}
-
-.section-title {
-  margin-bottom: var(--spacing-2xl);
-}
-
-/* Utilities */
-.text-center {
-  text-align: center;
-}
-
-.text-muted {
-  color: var(--color-gray-500);
-}
-
-/* Responsive */
+.btn-secondary:hover { box-shadow: inset 0 1px #ffffff0d, 0 0 0 1px #ffffff80, inset 0 -1px #00000033; }
 @media (max-width: 768px) {
-  html {
-    font-size: 14px;
-  }
-
-  h1 {
-    font-size: 2rem;
-  }
-
-  h2 {
-    font-size: 1.5rem;
-  }
-
-  .section {
-    padding: var(--spacing-2xl) 0;
-  }
+  :where(.legacy) h1 { font-size: 2rem; }
+  :where(.legacy) h2 { font-size: 1.5rem; }
+  .legacy .section { padding: var(--spacing-2xl) 0; }
 }

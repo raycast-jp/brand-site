@@ -6,7 +6,7 @@ en:
   role: 'Core member / Co-founder'
   bio: 'Started the Raycast community in Japan.'
 avatar: '/taiki-yamaguchi.jpg'
-order: 5
+order: 6
 social:
   x: ''
   github: ''

@@ -5,7 +5,7 @@ bio: '日本コミュニティの公式ウェブサイトのデザインを担�
 en:
   bio: 'Designed the Japan community’s official website.'
 avatar: '/masaya-takizawa.jpg'
-order: 8
+order: 9
 handle: 'takizawave'
 profileUrl: 'https://www.linkedin.com/in/masaya-takizawa/'
 social:

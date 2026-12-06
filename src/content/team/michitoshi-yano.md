@@ -3,7 +3,7 @@ name: 'Michitoshi Yano'
 role: 'コアメンバー / Co-founder'
 bio: 'Raycast日本コミュニティの立ち上げ。'
 avatar: '/michitoshi-yano.png'
-order: 7
+order: 8
 en:
   role: 'Core member / Co-founder'
   bio: 'Started the Raycast community in Japan.'

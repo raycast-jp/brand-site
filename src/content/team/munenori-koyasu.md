@@ -6,7 +6,7 @@ en:
   role: 'Core member / Co-founder'
   bio: 'Started the Raycast community in Japan.'
 avatar: '/munenori-koyasu.jpg'
-order: 6
+order: 7
 social:
   x: ''
   github: ''

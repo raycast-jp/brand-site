@@ -5,7 +5,7 @@ bio: 'Raycast本、伝道師たちの企画実現をリード。'
 en:
   bio: 'Led the Raycast book and the “Raycast Evangelists” event from plan to reality.'
 avatar: '/yuki-kobiyama.jpg'
-order: 4
+order: 5
 social:
   x: ''
   github: ''

@@ -82,7 +82,7 @@ main > .sec { max-width: var(--wrap); margin: 104px auto; padding: 0 var(--gr) 0
 .mrow { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 10px; }
 .mslot { grid-column: span 2; min-width: 0; }
 @media (min-width: 720px) {
-  .mrow { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px; }
+  .mrow { grid-template-columns: repeat(var(--members, 8), minmax(0, 1fr)); gap: 14px; } /* one row, however many members there are */
   .mslot { grid-column: auto; }
 }
 .mbox { position: relative; }

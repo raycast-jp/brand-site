@@ -71,7 +71,7 @@ const team = defineCollection({
 
     // トップページの紹介欄で使う項目
     handle: z.string().optional(),      // 役割の横に出す通称
-    profileUrl: z.string().optional(),  // 「プロフィールを開く」の行き先（未指定なら /team/<id>）
+    profileUrl: z.string().optional(),  // 「プロフィールを開く」の行き先（未指定なら social.x。どちらも無ければボタンを出さない）
     en: z.object({                      // 英語表示用の文言
       role: z.string().optional(),
       bio: z.string().optional(),

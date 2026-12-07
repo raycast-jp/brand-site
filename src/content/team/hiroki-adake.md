@@ -7,7 +7,7 @@ en:
 avatar: '/hiroki-adake.png'
 order: 3
 social:
-  x: ''
+  x: 'https://x.com/hiroki_adake'
   github: ''
 
 # タグは一旦外している。戻すときはコメントを外す

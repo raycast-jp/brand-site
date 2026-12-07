@@ -30,17 +30,16 @@ npm run deploy    # Build and deploy to Cloudflare Pages
 ```
 src/
 ├── pages/           # Astro page routes
-│   ├── index.astro  # Home page (hero, About, Team, Events, Places, Join — bilingual ja/en)
-│   └── team/        # Team detail pages ([...slug].astro dynamic route)
+│   └── index.astro  # Home page (hero, About, Team, Events, Places, Join — bilingual ja/en)
 ├── layouts/
 │   ├── BaseLayout.astro  # HTML structure, head/meta, fonts, analytics
-│   └── MainLayout.astro  # Nav + footer wrapper for the sub pages
+│   └── MainLayout.astro  # Nav + footer wrapper for sub pages (none at the moment)
 ├── components/      # Reusable Astro components (SiteNav, SiteFooter)
 ├── content/         # Astro Content Collections (markdown)
 │   ├── events/      # Event markdown files (not rendered at the moment; the home page timeline is a list in index.astro)
-│   └── team/        # Team member markdown files (also feed the home page's Team section)
+│   └── team/        # Team member markdown files (feed the home page's Team section)
 ├── styles/
-│   ├── global.css   # Design tokens, base styles, shared buttons; legacy variables for the team detail pages
+│   ├── global.css   # Design tokens, base styles, shared buttons; legacy variables for sub pages
 │   ├── nav.css      # Floating nav
 │   ├── footer.css   # Footer
 │   └── home.css     # Home page sections
@@ -48,6 +47,8 @@ src/
 ```
 
 `/about`, `/team` and `/events` redirect to `/#about`, `/#team` and `/#events` (see `astro.config.mjs`).
+
+There are no team detail pages. The Team section's "プロフィールを開く" button opens the member's X account (`social.x`), or `profileUrl` when set; a member with neither gets no button. The old `/team/<id>` addresses redirect to `/#team`.
 
 ### Layout Hierarchy
 ```
@@ -62,7 +63,7 @@ Events and team members are managed via Astro Content Collections with markdown 
 ### CSS Architecture
 - Dark theme; design tokens (colors, shadows, fonts) are CSS custom properties in `global.css` `:root`
 - Home page, nav and footer use plain global CSS files in `src/styles/` (the home page script builds DOM, so the styles are not scoped)
-- Sub pages (team detail) keep scoped `<style>` tags and the older `--color-*` / `--spacing-*` variables, remapped to the dark palette
+- `MainLayout` and the older `--color-*` / `--spacing-*` variables (`.legacy` in `global.css`) are left for sub pages; nothing uses them at the moment
 - Bilingual text on the home page: `data-l="ja"` / `data-l="en"` inside `.both-languages`; the current language is `<html data-lang>`
 - Fonts from Google Fonts: Inter, Noto Sans JP, IBM Plex Mono
 

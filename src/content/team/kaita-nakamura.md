@@ -7,7 +7,7 @@ en:
 avatar: '/kaita-nakamura.jpg'
 order: 1
 social:
-  x: ''
+  x: 'https://x.com/z63d_'
   github: ''
 
 # タグは一旦外している。戻すときはコメントを外す

@@ -8,7 +8,7 @@ en:
 avatar: '/munenori-koyasu.jpg'
 order: 7
 social:
-  x: ''
+  x: 'https://x.com/ux_kys'
   github: ''
 
 # タグは一旦外している。戻すときはコメントを外す

@@ -48,7 +48,8 @@ const members = team.map(({ id, data }) => {
     tags: (data.expertise ?? []).map((t) => expertiseLabels[t]),
     bio: bio ? { ja: bio, en: data.en?.bio ?? bio } : null,
     hl: highlight ? { ja: highlight, en: data.en?.highlight ?? highlight } : null,
-    link: data.profileUrl ?? `/team/${id}`,
+    // the member's X account, or profileUrl when set. No detail page: without either, the button is not shown.
+    link: written(data.profileUrl) ?? written(data.social?.x) ?? null,
   };
 });
 const countWord = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][members.length] ?? String(members.length);
@@ -517,7 +518,7 @@ const asciiArt = String.raw`<span class="lbl">detour</span>    o--+  +------+   
     btn.addEventListener('focus', () => { if (sel !== i) show(i); });
     btn.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(sel + (e.key === 'ArrowRight' ? 1 : -1), { focus: true }); keySound(sel); }
-      else if (e.key === 'Enter') { e.preventDefault(); $('#rd-link').click(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (MEMBERS[sel].link) $('#rd-link').click(); }
     });
     mrow.appendChild(slot);
   });
@@ -546,7 +547,9 @@ const asciiArt = String.raw`<span class="lbl">detour</span>    o--+  +------+   
     const hl = $('#rd-hl');
     hl.hidden = !m.hl;
     fillBoth(hl, m.hl || { ja: '', en: '' });
-    $('#rd-link').href = m.link;
+    const link = $('#rd-link');
+    link.href = m.link || '#';
+    link.style.visibility = m.link ? '' : 'hidden'; // no link: the button keeps its place, so the bar does not jump
   }
 
   function show(i, opts = {}) {

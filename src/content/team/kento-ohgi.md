@@ -6,6 +6,8 @@ en:
   bio: 'In 2026, shared what Raycast × SRE can do at the tie-up with CloudNative Kaigi.'
 avatar: '/kento-ohgi.jpg'
 order: 4
+social:
+  x: 'https://x.com/2357gi'
 ---
 
 ## 自己紹介

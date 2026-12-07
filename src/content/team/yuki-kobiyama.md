@@ -7,7 +7,7 @@ en:
 avatar: '/yuki-kobiyama.jpg'
 order: 5
 social:
-  x: ''
+  x: 'https://x.com/yuki_kobiyama'
   github: ''
 
 # タグは一旦外している。戻すときはコメントを外す

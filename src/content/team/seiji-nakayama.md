@@ -7,7 +7,7 @@ en:
 avatar: '/seiji-nakayama.jpg'
 order: 2
 social:
-  x: ''
+  x: 'https://x.com/se_eiji'
   github: ''
 
 # タグは一旦外している。戻すときはコメントを外す

@@ -8,7 +8,7 @@ en:
 avatar: '/taiki-yamaguchi.jpg'
 order: 6
 social:
-  x: ''
+  x: 'https://x.com/tyykid16'
   github: ''
 
 # タグは一旦外している。戻すときはコメントを外す
